@@ -29,7 +29,7 @@ class OrderManager extends Component
     public string $statusFilter = 'pending'; // pending, processing, shipped, delivered, cancelled, all
     public string $search = '';
     public string $typeFilter = '';          // retail, subscription_delivery
-    public int $perPage = 15;
+    public int $perPage = 10;
 
     // Modal xem chi tiết đơn hàng
     public bool $showDetailModal = false;

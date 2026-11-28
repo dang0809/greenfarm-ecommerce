@@ -19,7 +19,7 @@ class ClearanceManager extends Component
     // Bộ lọc & Tìm kiếm
     public string $tabFilter = 'all'; // all, on_sale, not_sale
     public string $search = '';
-    public int $perPage = 15;
+    public int $perPage = 10;
 
     public function updatingSearch(): void
     {

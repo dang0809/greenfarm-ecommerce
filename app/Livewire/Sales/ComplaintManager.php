@@ -3,7 +3,6 @@
 namespace App\Livewire\Sales;
 
 use App\Models\Complaint;
-use App\Models\Order;
 use App\Services\OrderNotificationService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +21,7 @@ class ComplaintManager extends Component
     // Bộ lọc & Tìm kiếm (Mặc định hiển thị tất cả hoặc pending)
     public string $statusFilter = 'all'; // all, pending, resolved, rejected
     public string $search = '';          // Chỉ tìm theo mã đơn hàng
-    public int $perPage = 15;
+    public int $perPage = 10;
 
     // Modal Thẩm định & Phê duyệt
     public bool $showModal = false;
@@ -109,8 +108,7 @@ class ComplaintManager extends Component
     {
         $this->selectedComplaintId = $complaintId;
         $this->selectedComplaint = Complaint::with([
-            'order.items.product',
-            'order.items.batch',
+            'order.items',
             'order.statusHistories',
             'user',
             'images',
@@ -181,31 +179,11 @@ class ComplaintManager extends Component
 
         $complaintId = (int) $this->selectedComplaintId;
 
-        $orderId = Complaint::query()
-            ->whereKey($complaintId)
-            ->value('order_id');
-
-        if (!$orderId) {
-            $this->dispatch(
-                'show-toast',
-                type: 'error',
-                message: 'Không tìm thấy khiếu nại.'
-            );
-
-            return;
-        }
-
         try {
-            $result = DB::transaction(function () use ($complaintId, $orderId, $staff, $resolution, $rejectReason, $resolutionNote) {
-                // Khóa đơn và khiếu nại trước để tránh tranh chấp dữ liệu.
-                $order = Order::query()
-                    ->whereKey($orderId)
-                    ->lockForUpdate()
-                    ->firstOrFail();
-
-                $complaint = Complaint::query()
+            $result = DB::transaction(function () use ($complaintId, $staff, $resolution, $rejectReason, $resolutionNote) {
+                // Khóa khiếu nại để tránh tranh chấp xử lý đồng thời
+                $complaint = Complaint::with('order')
                     ->whereKey($complaintId)
-                    ->where('order_id', $order->id)
                     ->lockForUpdate()
                     ->firstOrFail();
 
@@ -224,8 +202,8 @@ class ComplaintManager extends Component
                     return $complaint;
                 }
 
-                // Duyệt khiếu nại -> Hoàn tiền theo tổng tiền đơn (rau hỏng bỏ đi, không hoàn kho)
-                $refundAmount = (float) $order->total;
+                // Duyệt khiếu nại -> Hoàn tiền theo tổng tiền đơn
+                $refundAmount = (float) ($complaint->order?->total ?? 0);
 
                 $complaint->update([
                     'status' => 'resolved',
@@ -294,11 +272,9 @@ class ComplaintManager extends Component
     public function render()
     {
         $query = Complaint::with([
-            'order.items.product',
-            'order.items.batch',
+            'order.items',
             'user',
             'images',
-            'resolver',
         ])->latest('id');
 
         // Lọc theo Tab trạng thái

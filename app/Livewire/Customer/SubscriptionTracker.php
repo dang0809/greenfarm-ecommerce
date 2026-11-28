@@ -22,7 +22,7 @@ class SubscriptionTracker extends Component
         }
 
         $this->subscription = Subscription::where('user_id', $user->id)
-            ->latest()
+            ->latest('id')
             ->first();
 
         if (!$this->subscription) {

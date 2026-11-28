@@ -94,6 +94,8 @@ class SubscriptionManager extends Component
             }
         }
 
+        // keyBy('id'): lấy'id' sản phẩm làm Key.
+        // Giúp việc tra cứu chỉ cần gọi $productsKeyed->get($pId) ở vòng lặp bên dưới ko cần phải truy vấn 
         $productsKeyed = !empty($allProdIds)
             ? Product::with('productImages')->whereIn('id', array_unique($allProdIds))->get()->keyBy('id')
             : collect();

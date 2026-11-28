@@ -44,7 +44,7 @@ class VipCheckout extends Component
         if (Auth::check()) {
             $activeSub = Subscription::where('user_id', Auth::id())
                 ->where('status', 'active')
-                ->latest()
+                ->latest('id')
                 ->first();
 
             if ($activeSub) {
@@ -104,7 +104,7 @@ class VipCheckout extends Component
             ->where('order_type', 'subscription')
             ->where('status', 'pending')
             ->whereHas('payment', fn($q) => $q->where('status', 'pending'))
-            ->latest()
+            ->latest('id')
             ->first();
 
         $clientId = config('services.payos.client_id');

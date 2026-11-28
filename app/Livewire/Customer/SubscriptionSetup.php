@@ -66,7 +66,7 @@ class SubscriptionSetup extends Component
 
         // 2. Lấy hợp đồng Gói VIP gần nhất của user (active hoặc completed)
         $this->subscription = Subscription::where('user_id', $user->id)
-            ->latest()
+            ->latest('id')
             ->first();
 
         if (!$this->subscription) {

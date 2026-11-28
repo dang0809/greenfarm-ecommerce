@@ -1,4 +1,4 @@
-<main wire:poll.15s class="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" x-data="{ previewImage: null }">
+<main wire:poll.15s class="pt-28 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" x-data="{ showPreviewModal: false, previewImageUrl: '' }">
 
     <!-- Thông báo Alert -->
     @if (session()->has('success'))
@@ -379,7 +379,7 @@
                                         @endphp
                                         @if ($revImgUrl)
                                             <img src="{{ $revImgUrl }}"
-                                                @click="previewImage = '{{ $revImgUrl }}'"
+                                                @click="previewImageUrl = '{{ $revImgUrl }}'; showPreviewModal = true"
                                                 title="Nhấn để xem ảnh phóng to"
                                                 class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border border-gray-200 cursor-pointer hover:opacity-85 transition-all hover:scale-105 transform duration-200 shadow-2xs">
                                         @endif
@@ -506,14 +506,14 @@
     </div>
 
     <!-- MODAL POPUP XEM ẢNH ĐÁNH GIÁ PHÓNG TO -->
-    <div x-show="previewImage" x-cloak @click="previewImage = null" @keydown.escape.window="previewImage = null"
+    <div x-show="showPreviewModal" x-cloak @click="showPreviewModal = false" @keydown.escape.window="showPreviewModal = false"
         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs cursor-pointer select-none"
         x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0"
         x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
 
         <div class="relative max-w-4xl max-h-[90vh] flex items-center justify-center">
-            <img :src="previewImage" alt="Ảnh đánh giá"
+            <img :src="previewImageUrl" alt="Ảnh đánh giá"
                 class="max-w-full max-h-[85vh] rounded-2xl object-contain shadow-2xl border border-white/10">
         </div>
     </div>

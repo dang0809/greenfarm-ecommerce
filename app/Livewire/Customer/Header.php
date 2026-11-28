@@ -138,7 +138,7 @@ class Header extends Component
         if ($user) {
             $totalNotifsCount = Notification::where('user_id', $user->id)->count();
 
-            $query = Notification::where('user_id', $user->id)->latest();
+            $query = Notification::where('user_id', $user->id)->latest('id');
             if (!$this->showAllNotifs) {
                 $query->take(5);
             }
