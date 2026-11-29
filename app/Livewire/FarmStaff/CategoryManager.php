@@ -307,6 +307,10 @@ class CategoryManager extends Component
                 // Lưu thông tin trước để luôn có $category->id (và bắt trùng slug trước khi upload).
                 $category->fill($data);
 
+                if (!$category->exists && empty($category->image)) {
+                    $category->image = '';
+                }
+
                 if (!$category->save()) {
                     throw new RuntimeException(
                         'Không lưu được danh mục.'

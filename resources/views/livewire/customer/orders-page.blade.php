@@ -295,8 +295,13 @@
                             </button>
                         @endif
 
-                        <!-- Nút Khiếu nại: Chỉ hiển thị cho đơn lẻ đã giao, chưa gửi khiếu nại -->
-                        @if ($order->status === 'delivered' && $order->order_type === 'retail' && !$order->complaint)
+                        <!-- Nút Khiếu nại: Chỉ hiển thị cho đơn lẻ đã giao trong vòng 24H, chưa gửi khiếu nại -->
+                        @php
+                            $deliveredHistory = $order->statusHistories?->firstWhere('new_status', 'delivered');
+                            $deliveredAt = $deliveredHistory ? $deliveredHistory->created_at : $order->updated_at;
+                            $canComplaint = ($order->status === 'delivered' && $order->order_type === 'retail' && !$order->complaint && $deliveredAt && $deliveredAt->diffInHours(now()) < 24);
+                        @endphp
+                        @if ($canComplaint)
                             <button type="button" wire:click="openComplaintModal({{ $order->id }})"
                                 class="bg-white hover:bg-amber-50 text-amber-700 hover:text-amber-800 border border-amber-200 font-bold text-xs px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer">
                                 <i class="fa-solid fa-rotate-left text-xs"></i>

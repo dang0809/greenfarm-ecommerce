@@ -57,12 +57,12 @@ class HomePage extends Component
             ->ordered()
             ->get();
 
-        // Lấy tối đa 8 danh mục đang hoạt động và có sản phẩm đang kinh doanh
+        // Lấy tối đa 5 danh mục đang hoạt động và có sản phẩm đang kinh doanh
         $categories = Category::where('is_active', true)
             ->whereHas('products', function ($query) {
                 $query->where('status', 'active');
             })
-            ->take(8)
+            ->take(5)
             ->get();
 
         // Lấy 8 sản phẩm bán chạy nhất kèm tổng tồn kho thực tế (FEFO)

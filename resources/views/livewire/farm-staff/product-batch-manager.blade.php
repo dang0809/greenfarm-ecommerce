@@ -200,7 +200,7 @@
                                 $hasStock = (int) $batch->current_quantity > 0;
                                 $isExpired = $batch->expiry_date->lt(today());
 
-                                $isNearExpiry = !$isExpired && $batch->expiry_date->lte(today()->addDays(3));
+                                $isNearExpiry = !$isExpired && $batch->expiry_date->lte(today()->addDays(2));
 
                                 $isClosed = in_array($batch->status, ['recalled', 'sold_out'], true);
 
