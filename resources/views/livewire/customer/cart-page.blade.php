@@ -202,7 +202,7 @@
                                 <span class="text-[11px] text-gray-400">(Chưa tính phí ship & điểm thưởng)</span>
                             </div>
                             <span class="text-2xl font-black text-brand-700">
-                                {{ number_format($total, 0, ',', '.') }}đ
+                                {{ number_format($subtotal, 0, ',', '.') }}đ
                             </span>
                         </div>
 

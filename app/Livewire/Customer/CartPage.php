@@ -240,7 +240,6 @@ class CartPage extends Component
         return view('livewire.customer.cart-page', [
             'items' => $items,
             'subtotal' => $subtotal,
-            'total' => $subtotal, // Tổng tiền giỏ hàng đúng bằng tạm tính
             'selectedCount' => $selectedCount,
         ])->layout('layouts.customer.app');
     }

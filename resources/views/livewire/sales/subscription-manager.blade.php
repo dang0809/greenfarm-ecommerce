@@ -45,7 +45,7 @@
             <div class="p-3.5 sm:p-4 flex items-center justify-between gap-3 border-b border-gray-100 shrink-0">
                 <div class="relative w-full max-w-md">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs sm:text-sm"></i>
-                    <input type="text" wire:model.live.debounce.300ms="search" placeholder="Tìm theo mã đơn hàng (#1794...)" class="w-full pl-10 pr-9 py-2 sm:py-2.5 border border-gray-200 rounded-xl sm:rounded-2xl text-xs sm:text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-[#FAFAF8] font-medium transition-all">
+                    <input type="text" wire:model.live.debounce.300ms="search" placeholder="Tìm theo ID gói VIP (#1), tên khách, SĐT..." class="w-full pl-10 pr-9 py-2 sm:py-2.5 border border-gray-200 rounded-xl sm:rounded-2xl text-xs sm:text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-[#FAFAF8] font-medium transition-all">
                     @if(!empty($search))
                         <button type="button" wire:click="$set('search', '')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1" title="Xóa tìm kiếm">
                             <i class="fa-solid fa-xmark text-xs"></i>
@@ -74,7 +74,6 @@
                                 $totalDeliveries = 8;
                                 $progressPercent = round(($deliveredCount / $totalDeliveries) * 100);
                                 $nextSchedule = $sub->deliverySchedules->where('status', '!=', 'delivered')->sortBy('delivery_order')->first();
-                                $orderCode = $vipOrderCodes[$sub->user_id] ?? $sub->id;
                             @endphp
                             <tr class="hover:bg-brand-50/30 transition-colors">
                                 <!-- Mã Đơn VIP (Click để xem chi tiết) -->
@@ -83,7 +82,7 @@
                                             wire:click="openDetail({{ $sub->id }})" 
                                             class="font-mono font-bold text-brand-700 hover:text-brand-900 hover:underline flex items-center gap-1.5 cursor-pointer text-xs sm:text-sm group text-left transition" 
                                             title="Bấm để xem chi tiết 8 đợt giao">
-                                        <span>#{{ ltrim($orderCode, '#') }}</span>
+                                        <span>#{{ $sub->id }}</span>
                                         <i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-gray-400 group-hover:text-brand-700 transition-colors"></i>
                                     </button>
                                     <div class="text-[11px] text-gray-400 font-mono mt-0.5">
@@ -211,7 +210,7 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-2.5 sm:gap-3">
                             <h3 class="text-lg sm:text-xl font-extrabold text-gray-900 font-mono">
-                                #{{ ltrim($selectedOrderCode ?? $selectedSubscription->id, '#') }}
+                                #{{ $selectedSubscription->id }}
                             </h3>
                             @if($selectedSubscription->status === 'active')
                                 <span class="text-[10px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200">

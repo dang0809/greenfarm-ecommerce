@@ -76,11 +76,8 @@ class SubscriptionManager extends Component
             return;
         }
 
-        // Lấy mã đơn hàng thanh toán VIP thực tế từ bảng orders
-        $this->selectedOrderCode = \App\Models\Order::where('user_id', $this->selectedSubscription->user_id)
-            ->where('order_type', 'subscription')
-            ->latest('id')
-            ->value('order_code') ?? (string) $this->selectedSubscription->id;
+        // Gán mã định danh đơn VIP theo ID hợp đồng
+        $this->selectedOrderCode = (string) $this->selectedSubscription->id;
 
         // Tối ưu nạp thông tin kèm ảnh sản phẩm cho 8 đợt giao (tránh N+1 query)
         $schedules = $this->selectedSubscription->deliverySchedules->sortBy('delivery_order');
@@ -169,27 +166,20 @@ class SubscriptionManager extends Component
             });
         }
 
-        // Lọc theo từ khóa tìm kiếm (Chỉ tìm theo mã đơn hàng VIP hiển thị ngoài bảng)
+        // Lọc theo từ khóa tìm kiếm (Tìm theo ID gói VIP, Tên người nhận hoặc SĐT)
         $rawSearch = ltrim(trim($this->search), '#');
         if ($rawSearch !== '') {
-            $matchingUserIds = \App\Models\Order::where('order_type', 'subscription')
-                ->where('order_code', 'like', '%' . $rawSearch . '%')
-                ->pluck('user_id');
-
-            $query->whereIn('user_id', $matchingUserIds);
+            $query->where(function ($q) use ($rawSearch) {
+                $q->where('id', 'like', '%' . $rawSearch . '%')
+                    ->orWhere('recipient_name', 'like', '%' . $rawSearch . '%')
+                    ->orWhere('recipient_phone', 'like', '%' . $rawSearch . '%');
+            });
         }
 
         $subscriptions = $query->latest('id')->paginate($this->perPage);
 
-        // Lấy map mã đơn hàng VIP thực tế theo user_id để hiển thị ngoài bảng
-        $vipOrderCodes = \App\Models\Order::where('order_type', 'subscription')
-            ->whereIn('user_id', $subscriptions->pluck('user_id')->unique())
-            ->latest('id')
-            ->pluck('order_code', 'user_id');
-
         return view('livewire.sales.subscription-manager', [
             'subscriptions' => $subscriptions,
-            'vipOrderCodes' => $vipOrderCodes,
             'statusCounts' => $this->statusCounts,
         ]);
     }

@@ -10,7 +10,7 @@ Schedule::command('orders:cancel-expired')
 
 // 2. Tự động quét và tạo đơn hàng cho các đợt giao rau VIP vào 06:00 sáng mỗi ngày
 Schedule::command('vip:generate-orders')
-    ->dailyAt('06:00')
+    ->dailyAt('00:01')
     ->withoutOverlapping();
 
 // 3. Tự động nâng mức giảm Flash Sale từ 30% lên 50% khi lô cận hạn (<= 1 ngày), hoặc tắt sale nếu hết hạn

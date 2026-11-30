@@ -29,10 +29,7 @@ class AboutPage extends Component
         // 3. Lấy danh sách chứng nhận từ bảng `certifications` (lọc trạng thái 'active')
         $certifications = Certification::query()
             ->where('status', 'active')
-            ->where(function ($query) {
-                $query->whereNull('expiry_date')
-                    ->orWhereDate('expiry_date', '>=', today());
-            })
+            ->where('expiry_date', '>=', today())
             ->orderBy('id')
             ->get();
 
