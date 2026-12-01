@@ -49,12 +49,13 @@ trait HandlesCart
             'user_id' => Auth::id(),
         ]);
 
-        // 4. Tìm sản phẩm trong bảng `cart_items`
-        $cartItem = CartItem::where('cart_id', $cart->id)
+        // 4. Tìm sản phẩm trong bảng `cart_items` (bao gồm cả dòng đã xóa mềm để khôi phục nếu thêm lại)
+        $cartItem = CartItem::withTrashed()
+            ->where('cart_id', $cart->id)
             ->where('product_id', $productId)
             ->first();
 
-        $currentQty = $cartItem ? (int) $cartItem->quantity : 0;
+        $currentQty = ($cartItem && !$cartItem->trashed()) ? (int) $cartItem->quantity : 0;
         $newQty = $currentQty + $qtyToAdd;
 
         // Kiểm tra số lượng vượt tồn kho
@@ -67,15 +68,7 @@ trait HandlesCart
             return false;
         }
 
-        if ($cartItem) {
-            $cartItem->update(['quantity' => $newQty]);
-        } else {
-            CartItem::create([
-                'cart_id'    => $cart->id,
-                'product_id' => $productId,
-                'quantity'   => $newQty,
-            ]);
-        }
+        CartItem::setItemQuantity($cart->id, $productId, $newQty, $cartItem);
 
         // 5. Cập nhật Badge Header & Bắn thông báo
         $this->dispatch('cart-updated');

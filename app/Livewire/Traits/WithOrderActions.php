@@ -224,12 +224,13 @@ trait WithOrderActions
                 continue;
             }
 
-            // 2. Tìm hoặc cập nhật số lượng trong giỏ hàng
-            $cartItem = CartItem::where('cart_id', $cart->id)
+            // 2. Tìm hoặc cập nhật số lượng trong giỏ hàng (tái sử dụng dòng cũ nếu đã xóa mềm)
+            $cartItem = CartItem::withTrashed()
+                ->where('cart_id', $cart->id)
                 ->where('product_id', $item->product_id)
                 ->first();
 
-            $currentQty = $cartItem ? (int) $cartItem->quantity : 0;
+            $currentQty = ($cartItem && !$cartItem->trashed()) ? (int) $cartItem->quantity : 0;
             // Số lượng thêm mới không vượt quá tồn kho còn lại
             $qtyToAdd = min((int) $item->quantity, max(0, $availableStock - $currentQty));
 
@@ -242,15 +243,7 @@ trait WithOrderActions
                 $partiallyAddedCount++;
             }
 
-            if ($cartItem) {
-                $cartItem->increment('quantity', $qtyToAdd);
-            } else {
-                CartItem::create([
-                    'cart_id'    => $cart->id,
-                    'product_id' => $item->product_id,
-                    'quantity'   => $qtyToAdd,
-                ]);
-            }
+            CartItem::setItemQuantity($cart->id, (int) $item->product_id, $currentQty + $qtyToAdd, $cartItem);
             $addedCount++;
         }
 

@@ -19,6 +19,7 @@ return new class extends Migration {
                 ->constrained('products')
                 ->cascadeOnDelete();
             $table->integer('quantity')->default(1);
+            $table->softDeletes();
             $table->timestamps();
         });
     }
